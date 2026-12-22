@@ -16,7 +16,8 @@ jobs:
           cd docker
           docker compose build
 
+      # Plain `docker compose up` exits 0 even when a container fails.
       - name: test
         run: |
           cd docker
-          docker compose up    
+          docker compose up --abort-on-container-failure
