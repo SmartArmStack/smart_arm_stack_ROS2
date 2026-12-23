@@ -1,0 +1,19 @@
+name: Already checked
+description: >
+  Tells whether this workflow has already passed in a pull request with exactly
+  the files of this push, so that it does not have to run again after merging.
+  The calling workflow needs the permission `actions: read`.
+outputs:
+  passed:
+    description: "'true' if the checks can be skipped"
+    value: ${{ steps.look.outputs.passed }}
+runs:
+  using: composite
+  steps:
+    - id: look
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        # Git's checksum of all files. It stays the same when merging changes the commit.
+        TREE: ${{ github.event.head_commit.tree_id }}
+      run: bash "${{ github.action_path }}/already_checked.sh"

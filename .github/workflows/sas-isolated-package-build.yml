@@ -1,23 +1,35 @@
 name: sas isolated package build
 
-on: [workflow_call]
+on:
+  workflow_call:
+    inputs:
+      compose_file:
+        description: The file in docker/ that builds and tests the package
+        type: string
+        default: compose.yml
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      COMPOSE_FILE: ${{ inputs.compose_file }}
 
     steps:
+      - id: pull_request
+        uses: SmartArmStack/smart_arm_stack_ROS2/.github/actions/already-checked@jazzy
+
       - uses: actions/checkout@v6
+        if: steps.pull_request.outputs.passed != 'true'
         with:
           submodules: recursive
 
       - name: build
-        run: |
-          cd docker
-          docker compose build
+        if: steps.pull_request.outputs.passed != 'true'
+        working-directory: docker
+        run: docker compose build
 
       # Plain `docker compose up` exits 0 even when a container fails.
       - name: test
-        run: |
-          cd docker
-          docker compose up --abort-on-container-failure
+        if: steps.pull_request.outputs.passed != 'true'
+        working-directory: docker
+        run: docker compose up --abort-on-container-failure
