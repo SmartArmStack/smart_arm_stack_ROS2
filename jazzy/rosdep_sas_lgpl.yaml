@@ -34,6 +34,13 @@ libmarinholab-solver-qpoases:
 # juanjqo/cpp-interface-mujoco before the ROS-package loop in build_ros2.sh.
 libdqrobotics-interface-mujoco:
   ubuntu: ['libdqrobotics-interface-mujoco']
+# Linked by sas_robot_driver (json11) and sas_robot_driver_coppeliasim
+# (coppeliasim-zmq). They come from the DQ Robotics PPA, which jazzy/install.sh
+# adds.
+libdqrobotics-interface-json11:
+  ubuntu: ['libdqrobotics-interface-json11']
+libdqrobotics-interface-coppeliasim-zmq:
+  ubuntu: ['libdqrobotics-interface-coppeliasim-zmq']
 # The CMake packages sdformat14 / gz-math7 come from these OSRF debs.
 sdformat_vendor:
   ubuntu: ['libsdformat14-dev']
