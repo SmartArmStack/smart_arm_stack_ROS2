@@ -174,6 +174,12 @@ for cpp_entry in "${cpp_deb_array[@]}"; do
   git clone --branch "$cpp_ref" \
       "https://github.com/${cpp_slug}.git" --recurse-submodules
   cd "$cpp_repo"
+  # Its own tools/version.sh counts from a monthly tag that does not exist, so
+  # every package of a month would be YY.MM.00. Use the script of sas_cpp, which
+  # counts all commits. Remove this when that repository does the same.
+  if [ "$cpp_repo" = "cpp-interface-mujoco" ]; then
+    cp ../sas_cpp/tools/version.sh tools/version.sh
+  fi
   bash tools/bump-changelog.sh
   dpkg-buildpackage -us -uc -b
   # Install by the Source: name declared in debian/control (robust to the
