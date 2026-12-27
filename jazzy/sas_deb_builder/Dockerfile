@@ -27,4 +27,6 @@ COPY --from=sas_repo prebuild_ros2.sh build_ros2.sh jazzy/rosdep_sas_lgpl.yaml /
 
 WORKDIR /root/sas_ws/src/sas
 RUN chmod +x prebuild_ros2.sh && . prebuild_ros2.sh
+# true turns on the slow checks of build_ros2.sh
+ARG SAS_SLOW_CHECKS=false
 RUN chmod +x build_ros2.sh && . build_ros2.sh jazzy noble

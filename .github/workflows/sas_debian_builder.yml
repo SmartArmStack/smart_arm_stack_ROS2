@@ -1,5 +1,11 @@
 name: sas deb builder
-on: [workflow_dispatch]
+on:
+  workflow_dispatch:
+    inputs:
+      slow_checks:
+        description: Also build the workspace with colcon first, and run the tests of the packages
+        type: boolean
+        default: false
 
 jobs:
   debian_builder:
@@ -15,6 +21,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
       - name: Build image
+        env:
+          SAS_SLOW_CHECKS: ${{ inputs.slow_checks }}
         run: |
           chmod +x build_container.sh && ./build_container.sh ${{ matrix.ros }}/sas_deb_builder
       - name: Extract debian files
