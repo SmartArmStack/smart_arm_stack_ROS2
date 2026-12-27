@@ -29,11 +29,11 @@ libmarinholab-sas-core:
 # (MarinhoLab/solver-qpoases) before the ROS-package loop in build_ros2.sh.
 libmarinholab-solver-qpoases:
   ubuntu: ['libmarinholab-solver-qpoases']
-# libdqrobotics-interface-mujoco (with MuJoCo's libmujoco.so), a dependency
+# libmujoco-stage (with MuJoCo's libmujoco.so), a dependency
 # of sas_robot_driver_mujoco, is built by this repo from
-# juanjqo/cpp-interface-mujoco before the ROS-package loop in build_ros2.sh.
-libdqrobotics-interface-mujoco:
-  ubuntu: ['libdqrobotics-interface-mujoco']
+# juanjqo/mujoco_stage before the ROS-package loop in build_ros2.sh.
+libmujoco-stage:
+  ubuntu: ['libmujoco-stage']
 # Linked by sas_robot_driver (json11) and sas_robot_driver_coppeliasim
 # (coppeliasim-zmq). They come from the DQ Robotics PPA, which jazzy/install.sh
 # adds.

@@ -8,6 +8,13 @@ set -e
 
 # Change this to define the number of parallel jobs for this builder
 export DEB_BUILD_OPTIONS=parallel=4
+# SAS_SLOW_CHECKS=true turns on two checks that take long:
+# - the tests of the packages. Packaging ignores their results: bloom's rules carry on if one fails.
+# - the build of the whole workspace with colcon before the packages are built, which compiles everything twice.
+SAS_SLOW_CHECKS="${SAS_SLOW_CHECKS:-false}"
+if [ "$SAS_SLOW_CHECKS" != "true" ]; then
+    export DEB_BUILD_OPTIONS="$DEB_BUILD_OPTIONS nocheck"
+fi
 
 # ROS2 version
 rosv=$1
@@ -139,24 +146,24 @@ echo "version=${VERSION}" > SAS_VERSION
 #     since the monthly tag)
 #
 # An entry is a repo name in https://github.com/MarinhoLab/, or owner/repo
-# for one hosted elsewhere (e.g. juanjqo/cpp-interface-mujoco).
+# for one hosted elsewhere (e.g. juanjqo/mujoco_stage).
 #
 # The ref is overridable per package via an env var named <REPO>_REF
-# (e.g. SAS_CPP_REF, SOLVER_QPOASES_REF, CPP_INTERFACE_MUJOCO_REF); defaults
+# (e.g. SAS_CPP_REF, SOLVER_QPOASES_REF, MUJOCO_STAGE_REF); defaults
 # to main. The .deb is installed by the Source: name in its debian/control,
 # and lands in tmp_ros2/ so the PPA extract step (cp -f
 # /root/tmp_ros2/*.deb) ships it with the ROS package .debs.
 ####################################################################
 
 # Repos that produce a C++ .deb, in build order (a later one may need an
-# earlier one installed: cpp-interface-mujoco needs libmarinholab-sas-core).
+# earlier one installed: mujoco_stage needs libmarinholab-sas-core).
 cpp_deb_array=(
 "sas_cpp"
 "solver-qpoases"
 "solver-osqp"
-# libdqrobotics-interface-mujoco (with MuJoCo's libmujoco.so), for
+# libmujoco-stage (with MuJoCo's libmujoco.so), for
 # sas_robot_driver_mujoco
-"juanjqo/cpp-interface-mujoco"
+"juanjqo/mujoco_stage"
 )
 
 for cpp_entry in "${cpp_deb_array[@]}"; do
@@ -187,11 +194,13 @@ for cpp_entry in "${cpp_deb_array[@]}"; do
 done
 
 ####################################################################
-#                  Check with colcon first
+#             Check with colcon first (SAS_SLOW_CHECKS)
 ####################################################################
 
 source /opt/ros/"$rosv"/setup.bash
-colcon build
+if [ "$SAS_SLOW_CHECKS" = "true" ]; then
+  colcon build
+fi
 
 ####################################################################
 #                   Build and install incrementally
