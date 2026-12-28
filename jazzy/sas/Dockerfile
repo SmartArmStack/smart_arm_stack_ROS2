@@ -16,6 +16,10 @@ RUN python3 -m pip install --upgrade dqrobotics --break-system-packages
 # dqrobotics brings ("numpy.core.multiarray failed to import"), which breaks, e.g., sas_datalogger.
 # Install a scipy built for numpy 2 over it (pip cannot uninstall Debian's, and numpy is already there).
 RUN python3 -m pip install "scipy>=1.14" --ignore-installed --no-deps --break-system-packages
+# The same for the apt matplotlib (python3-matplotlib). Its mpl_toolkits is always found before pip's and does not
+# work with the new matplotlib, so without removing it there are no 3D plots.
+RUN python3 -m pip install "matplotlib>=3.9" --ignore-installed --no-deps --break-system-packages \
+    && rm -r /usr/lib/python3/dist-packages/mpl_toolkits /usr/lib/python3/dist-packages/matplotlib-*-nspkg.pth
 # Install Python graphics stack used throughout sas
 RUN python3 -m pip install PyQt6 pyqtgraph PyOpenGL --break-system-packages
 ## https://github.com/bhowiebkr/laser-level-webcam/issues/28
